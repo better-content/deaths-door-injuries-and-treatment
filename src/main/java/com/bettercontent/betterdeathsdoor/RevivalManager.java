@@ -231,12 +231,16 @@ public final class RevivalManager {
         return RevivalConfig.BYPASS_TYPES.get().contains(id) || RevivalConfig.BYPASS_TYPES.get().contains(source.getMsgId())
             || source.is(TagKey.create(Registries.DAMAGE_TYPE, new ResourceLocation(RevivalMod.MOD_ID, "bypasses_deaths_door")));
     }
-    public static Region region(ServerPlayer p, DamageSource source) {
+    static Vec3 incomingDirection(ServerPlayer p, DamageSource source) {
         Vec3 origin = source.getDirectEntity() instanceof LivingEntity attacker
             ? attacker.position().add(0, attacker.getBbHeight() / 2., 0) : source.getSourcePosition();
         Vec3 incoming = source.getDirectEntity() instanceof Projectile projectile && projectile.getDeltaMovement().lengthSqr() > .000001
             ? projectile.getDeltaMovement().scale(-1) : origin != null ? origin.subtract(p.position().add(0, p.getBbHeight() / 2., 0)) : Vec3.ZERO;
         if (incoming.lengthSqr() < .000001 && source.getEntity() != null) incoming = source.getEntity().position().subtract(p.position());
+        return incoming;
+    }
+    public static Region region(ServerPlayer p, DamageSource source) {
+        Vec3 incoming = incomingDirection(p, source);
         Vec3 right = new Vec3(-Math.cos(Math.toRadians(p.getYRot())), 0, -Math.sin(Math.toRadians(p.getYRot())));
         double horizontal = incoming.horizontalDistance();
         double side = horizontal <= .000001 ? 0 : incoming.dot(right) / horizontal;

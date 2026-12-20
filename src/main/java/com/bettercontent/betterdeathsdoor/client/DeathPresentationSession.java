@@ -24,6 +24,7 @@ public final class DeathPresentationSession {
     public boolean card(int index, boolean reducedMotion) { return DeathRevealSchedule.card(elapsed(), index, immediate(reducedMotion)); }
     public boolean hint(int count, boolean reducedMotion) { return DeathRevealSchedule.hint(elapsed(), count, immediate(reducedMotion)); }
     public boolean details() { return details; }
-    public void toggleDetails() { details = !details; finished = true; }
+    public void finishReveal() { finished = true; }
+    public void toggleDetails() { details = !details; finishReveal(); }
     public void clear() { episode = null; started = 0; details = false; finished = false; }
 }

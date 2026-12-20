@@ -92,7 +92,7 @@ public final class ClientRevivalState {
     public static void tick(Minecraft mc) {
         if (mc.player == null) { STATES.clear(); VISUALS.clear(); return; }
         if ((recap != null || ClientLifeRecords.latest() != null) && !mc.player.isAlive()) recapWasDead = true;
-        if (recapWasDead && mc.player.isAlive()) {
+        if (recapWasDead && mc.player.isAlive() && !DeathSpectatorHud.retainingRecap()) {
             recap = null; recapDamage = DamageLedger.Summary.empty(); recapWasDead = false;
             ClientLifeRecords.clear(); DeathRecapOverlay.reset();
         }
@@ -103,6 +103,7 @@ public final class ClientRevivalState {
         }
     }
     public static void clear() {
+        DeathSpectatorHud.stop();
         STATES.clear(); VISUALS.clear(); recap = null;
         recapDamage = DamageLedger.Summary.empty(); recapWasDead = false;
         captureDelay = -1; captureLabel = null; MendUi.clear(); RevivalHud.reset();

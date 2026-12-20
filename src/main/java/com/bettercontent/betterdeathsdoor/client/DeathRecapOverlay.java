@@ -47,7 +47,7 @@ public final class DeathRecapOverlay {
         if (!(screen instanceof DeathScreen death) || scoutAction == null || nativeRespawn == null)
             return ScoutDeathAction.State.hidden();
         var mc = Minecraft.getInstance();
-        if (mc.player == null || !mc.player.isDeadOrDying() || mc.level == null
+        if (mc.player == null || mc.level == null
                 || mc.level.getLevelData().isHardcore()) return ScoutDeathAction.State.hidden();
         return scoutAction.state(death);
     }
@@ -117,10 +117,11 @@ public final class DeathRecapOverlay {
         detailsButton.visible = detailsVisible(screen); detailsButton.active = detailsButton.visible;
         event.addListener(detailsButton);
         scoutButton = Button.builder(Component.translatable("screen.better_deaths_door.scout"), button -> {
-            if (nativeRespawn != null && nativeRespawn.active && scoutState(screen).available()
-                    && !scoutState(screen).pending()) scoutAction.request(screen);
-        }).bounds(screen.width / 2 - 78, l.scoutY(), 156, 18).build();
-        scoutButton.visible = scoutState(screen).available(); scoutButton.active = scoutButton.visible;
+            var state = scoutState(screen);
+            if (state.available() && !state.pending()) scoutAction.request(screen);
+        }).bounds(screen.width / 2 + (l.stackedActions() ? -78 : -20), l.scoutY(), 156, 18).build();
+        var state = scoutState(screen);
+        scoutButton.visible = state.available(); scoutButton.active = state.available() && !state.pending();
         event.addListener(scoutButton);
     }
     @SubscribeEvent
@@ -144,7 +145,7 @@ public final class DeathRecapOverlay {
         }
         // We draw Scout above the other screen children. Give its actual widget the same
         // priority for clicks, without letting the screen dispatch the press a second time.
-        if (SESSION.owns(screen) && state.available() && nativeRespawn.active && scoutButton != null
+        if (state.available() && scoutButton != null
                 && scoutButton.mouseClicked(x, y, event.getButton())) {
             screen.setFocused(scoutButton);
             event.setCanceled(true);
@@ -173,8 +174,7 @@ public final class DeathRecapOverlay {
                 ? "screen.better_deaths_door.summary" : "screen.better_deaths_door.details"));
         if (scoutButton != null) {
             scoutButton.visible = state.available();
-            scoutButton.active = state.available() && !state.pending()
-                    && nativeRespawn != null && nativeRespawn.active;
+            scoutButton.active = state.available() && !state.pending();
             scoutButton.setX(screen.width / 2 + (l.stackedActions() ? -78 : -20));
             scoutButton.setY(l.scoutY());
         }
@@ -236,8 +236,6 @@ public final class DeathRecapOverlay {
             if (scout.pending()) text(g, "Waiting for Scout…", l.x() + 8, l.contentBottom() + 2, l.width() - 16, INK);
             else if (scout.error() != null) text(g, scout.error().getString(), l.x() + 8, l.contentBottom() + 2,
                     l.width() - 16, 0xFFED9E91);
-            else if (scout.available() && !nativeRespawn.active)
-                text(g, "Scout unlocks with Respawn.", l.x() + 8, l.contentBottom() + 2, l.width() - 16, INK);
             drawButtons(screen, event);
             if (cause != null && causeText.size() > causeLines && event.getMouseX() >= l.x()
                     && event.getMouseX() < l.x() + l.width() && event.getMouseY() >= 43
@@ -251,9 +249,7 @@ public final class DeathRecapOverlay {
                 : !frozen.eligible() ? "INELIGIBLE LIFE · no record awards" : "THIS LIFE";
         text(g, status, l.x() + 12, y + 3, l.width() - 24, GOLD);
         if (frozen != null) {
-            text(g, format(LifeMetric.DURATION, value(LifeMetric.DURATION)) + "  ·  Peak Lv "
-                    + format(LifeMetric.XP_LEVEL, value(LifeMetric.XP_LEVEL)) + "  ·  Mobs "
-                    + format(LifeMetric.MOB_KILLS, value(LifeMetric.MOB_KILLS)), l.x() + 12, y + 15, l.width() - 24, INK);
+            text(g, summary(frozen), l.x() + 12, y + 15, l.width() - 24, INK);
         }
         BodyView body = ClientRevivalState.recap();
         if (body != null) {
@@ -262,7 +258,48 @@ public final class DeathRecapOverlay {
             text(g, "Injuries " + active + " active · " + treated + " treated", l.x() + 12, y + 27, l.width() - 24, MUTED);
         }
     }
-    private static double value(LifeMetric metric) { return frozen.values().get(metric.ordinal()); }
+    static String summary(LifeRecap life) {
+        if (life == null) return "";
+        return format(LifeMetric.DURATION, life.values().get(LifeMetric.DURATION.ordinal()))
+                + "  ·  Peak Lv " + format(LifeMetric.XP_LEVEL, life.values().get(LifeMetric.XP_LEVEL.ordinal()))
+                + "  ·  Mobs " + format(LifeMetric.MOB_KILLS, life.values().get(LifeMetric.MOB_KILLS.ordinal()));
+    }
+
+    static Screen spectatorRecords() {
+        return new Screen(Component.literal("Life recap")) {
+            private DeathRecapLayout recordsLayout() {
+                return DeathRecapLayout.fit(width, height, 0, cardCount(), 0, SESSION.details());
+            }
+            @Override protected void init() {
+                frozen = ClientLifeRecords.latest(); scroll = 0;
+                SESSION.render(this);
+                SESSION.finishReveal();
+                addRenderableWidget(Button.builder(Component.literal(SESSION.details() ? "Records" : "Details"), b -> {
+                    SESSION.toggleDetails(); scroll = 0;
+                    b.setMessage(Component.literal(SESSION.details() ? "Records" : "Details"));
+                }).bounds(width / 2 - 104, height - 44, 100, 20).build());
+                addRenderableWidget(Button.builder(Component.literal("Back"), b -> onClose())
+                        .bounds(width / 2 + 4, height - 44, 100, 20).build());
+            }
+            @Override public boolean isPauseScreen() { return false; }
+            @Override public boolean mouseScrolled(double x, double y, double amount) {
+                scroll = recordsLayout().clampScroll(scroll - (int) Math.signum(amount) * 28);
+                return true;
+            }
+            @Override public void render(GuiGraphics g, int x, int y, float partial) {
+                var l = recordsLayout();
+                g.fill(l.x(), 12, l.x() + l.width(), height - 10, 0xEF182B26);
+                centered(g, title.getString(), l.x(), 32, l.width(), INK);
+                g.enableScissor(l.x(), l.contentTop(), l.x() + l.width(), l.contentBottom());
+                try {
+                    drawSummary(g, l, l.contentTop() - scroll);
+                    if (SESSION.details()) drawDetails(g, l, l.contentTop() + l.summaryHeight() - scroll);
+                    else drawCards(g, l);
+                } finally { g.disableScissor(); }
+                super.render(g, x, y, partial);
+            }
+        };
+    }
     private static void drawCards(GuiGraphics g, DeathRecapLayout l) {
         if (frozen == null) return;
         if (frozen.cards().isEmpty()) {
@@ -341,7 +378,7 @@ public final class DeathRecapOverlay {
         int metricsY = bodyY + 18 + (columns == 1 ? 6 : 3) * 56 + 20;
         if (frozen != null) for (LifeMetric metric : LifeMetric.values()) {
             String label = Component.translatable("record.better_deaths_door." + metric.name().toLowerCase(Locale.ROOT)).getString();
-            text(g, label + ": " + format(metric, value(metric)), x, metricsY + metric.ordinal() * 15, w, INK);
+            text(g, label + ": " + format(metric, frozen.values().get(metric.ordinal())), x, metricsY + metric.ordinal() * 15, w, INK);
         }
     }
     private static String types(BodyView.RegionView region, boolean treated) {
