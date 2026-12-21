@@ -81,7 +81,7 @@ public final class DeathSpectatorHud {
         if (!summary.isEmpty()) g.drawCenteredString(mc.font, mc.font.plainSubstrByWidth(summary + "   ["
                 + mc.options.keyInventory.getTranslatedKeyMessage().getString() + "] Details", width), mid, 22, 0xFFC4B99E);
         String normal = "[" + key + "] Respawn at your spawn with retained gear";
-        String change = "[Shift + " + key + "] Choose a new spawn\nYour gear goes into a public cache at your old spawn.";
+        String change = "[Shift + " + key + "] Set spawn here and respawn\nYour gear goes into a public cache at your old spawn.";
         var main = mc.font.split(Component.literal(normal), width);
         var warning = mc.font.split(Component.literal(!notice.isEmpty() ? notice : relocate ? change : ""), width);
         int bottom = event.getWindow().getGuiScaledHeight() - 7;
