@@ -32,6 +32,7 @@ class LastBodyRendererTest {
             var root = LayerDefinition.create(mesh, 64, 64).bakeRoot();
             var model = new PlayerModel<AbstractClientPlayer>(root, slim);
             LastBodyRenderer.poseBody(model, 42L);
+            assertFalse(model.young, "The standalone model must render with adult player proportions");
             assertTrue(model.head.z < model.body.z);
             assertTrue(model.rightArm.zRot > 0 && model.leftArm.zRot < 0);
             assertTrue(model.rightLeg.zRot > 0 && model.leftLeg.zRot < 0);

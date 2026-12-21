@@ -14,6 +14,7 @@ import net.minecraft.core.GlobalPos;
 import java.util.SplittableRandom;
 import net.minecraft.world.entity.player.PlayerModelPart;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -21,6 +22,7 @@ import net.minecraftforge.fml.common.Mod;
 /** Only geometry is cached. Vanilla's recovery-compass location owns replacement and persistence. */
 @Mod.EventBusSubscriber(modid = RevivalMod.MOD_ID, value = Dist.CLIENT)
 public final class LastBodyRenderer {
+    private static final float PLAYER_SCALE = .9375f; // PlayerRenderer.scale in 1.20.1
     private static PlayerModel<AbstractClientPlayer> wide, slim, posed;
     private static GlobalPos posedAt;
     private LastBodyRenderer() {}
@@ -41,7 +43,8 @@ public final class LastBodyRenderer {
         // The saved position is the feet block, which can itself contain a slab or snow.
         var shape = level.getBlockState(pos).getCollisionShape(level, pos);
         double floor = pos.getY() + (shape.isEmpty() ? 0 : shape.max(Direction.Axis.Y));
-        var model = model(mc, "slim".equals(player.getModelName()));
+        var model = "slim".equals(player.getModelName()) ? slim : wide;
+        if (model == null) return;
         if (posed != model || !death.equals(posedAt)) {
             poseBody(model, pos.asLong() ^ death.dimension().location().hashCode());
             posed = model;
@@ -63,6 +66,7 @@ public final class LastBodyRenderer {
             // Vanilla saves no yaw. Pick a stable heading, never the live camera's rotation.
             pose.mulPose(Axis.YP.rotationDegrees(Math.floorMod(Long.hashCode(pos.asLong()), 360)));
             pose.mulPose(Axis.XP.rotationDegrees(90));
+            pose.scale(PLAYER_SCALE, PLAYER_SCALE, PLAYER_SCALE);
             pose.translate(0, -.5, 0); // centre the -8..24 pixel model over the death block
             model.renderToBuffer(pose, buffers.getBuffer(skin), LevelRenderer.getLightColor(level, pos),
                     OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
@@ -72,19 +76,24 @@ public final class LastBodyRenderer {
         }
     }
 
-    private static PlayerModel<AbstractClientPlayer> model(Minecraft mc, boolean narrow) {
-        var cached = narrow ? slim : wide;
-        if (cached != null) return cached;
-        var root = mc.getEntityModels().bakeLayer(narrow ? ModelLayers.PLAYER_SLIM : ModelLayers.PLAYER);
-        var body = new PlayerModel<AbstractClientPlayer>(root, narrow);
-        if (narrow) slim = body; else wide = body;
-        return body;
+    // Bake both meshes with the other renderers, not on the first frame after death.
+    @Mod.EventBusSubscriber(modid = RevivalMod.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+    public static final class Models {
+        @SubscribeEvent
+        public static void reload(EntityRenderersEvent.AddLayers event) {
+            var models = event.getEntityModels();
+            wide = new PlayerModel<>(models.bakeLayer(ModelLayers.PLAYER), false);
+            slim = new PlayerModel<>(models.bakeLayer(ModelLayers.PLAYER_SLIM), true);
+            posed = null;
+            posedAt = null;
+        }
     }
 
     // A separate, unanimated model: no live-player pose, equipment, nameplate or render layers.
     static void poseBody(PlayerModel<?> body, long seed) {
         // Recreate the same relaxed pose after reconnecting, without saving any angles.
         var random = new SplittableRandom(seed);
+        body.young = false; // No LivingEntityRenderer to override EntityModel's child default.
         body.head.z = -3;
         body.head.yRot = random.nextFloat(-.24f, .24f);
         body.rightArm.zRot = random.nextFloat(.12f, .62f);
