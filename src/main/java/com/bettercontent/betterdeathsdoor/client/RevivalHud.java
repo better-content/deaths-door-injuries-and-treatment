@@ -24,8 +24,7 @@ public final class RevivalHud {
   if(state.atDoor()){
    int c=0xFFE6B4A9;g.drawCenteredString(mc.font,"DEATH'S DOOR · 0 HP",w/2,13,c);
    int risk=(int)Math.round(state.probability()*100);
-   String line=state.healingLockTicks()>0?String.format(java.util.Locale.ROOT,"%d%% death risk on next hit · Heal in %.1fs",risk,state.healingLockTicks()/20.0):risk+"% death risk on next hit · Heal to regain HP";
-   g.drawCenteredString(mc.font,line,w/2,26,0xFFE6DFD7);
+   g.drawCenteredString(mc.font,risk+"% death risk on next hit",w/2,26,0xFFE6DFD7);
    if(!InjuryClientConfig.REDUCED_MOTION.get()){int edge=((int)(state.probability()*48)<<24)|0x9E493D;g.fill(0,0,2,h,edge);g.fill(w-2,0,w,h,edge);}
   }
  }

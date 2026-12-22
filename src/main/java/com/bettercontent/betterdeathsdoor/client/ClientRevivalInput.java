@@ -2,6 +2,8 @@ package com.bettercontent.betterdeathsdoor.client;
 
 import com.bettercontent.betterdeathsdoor.RevivalMod;
 import com.bettercontent.betterdeathsdoor.network.*;
+import com.bettercontent.gameplaynotices.NoticeTheme;
+import com.bettercontent.gameplaynotices.PersistentNotices;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -36,6 +38,19 @@ public final class ClientRevivalInput {
     public static void openOwnBody() {
         var player = Minecraft.getInstance().player;
         if (player != null) RevivalNetwork.CHANNEL.sendToServer(BodyActionPacket.open(player.getUUID()));
+    }
+    @SubscribeEvent public static void maimNotice(PersistentNotices event) {
+        var player = Minecraft.getInstance().player;
+        if (player == null || !player.isAlive() || player.isSpectator()) return;
+        BodyView body = ClientRevivalState.get(player.getUUID()).orElse(null);
+        if (body == null) return;
+        for (var region : body.regions()) {
+            if (region.total() == 0) continue;
+            event.put(PersistentNotices.Side.LEFT, RevivalMod.MOD_ID + ":maimed",
+                    new PersistentNotices.Row(Component.translatable("hud.better_deaths_door.maimed"),
+                            Component.empty(), NoticeTheme.COMBAT));
+            return;
+        }
     }
     @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut event) {
         inventoryScreen = null; mend = null; scroll = 0; ClientRevivalState.clear();

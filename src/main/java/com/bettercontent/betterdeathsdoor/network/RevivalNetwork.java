@@ -9,13 +9,31 @@ import net.minecraftforge.network.simple.SimpleChannel;
 import java.util.*;
 
 public final class RevivalNetwork {
-    private static final String PROTOCOL = "9";
+    private static final String PROTOCOL = "10";
+    private static final Map<UUID, LastBodiesPacket> LAST_BODIES = new HashMap<>();
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(RevivalMod.MOD_ID, "main"), () -> PROTOCOL,
             PROTOCOL::equals, PROTOCOL::equals);
     private static final Map<UUID, UUID> VIEWERS = new HashMap<>();
     private RevivalNetwork() {}
-    public static void clear() { VIEWERS.clear(); }
+    public static void clear() { VIEWERS.clear(); LAST_BODIES.clear(); }
+    public static void forgetBodies(ServerPlayer viewer) { LAST_BODIES.remove(viewer.getUUID()); }
+
+    // Track proximity to the site, not to the respawned owner's live entity.
+    public static void syncLastBodies(List<ServerPlayer> players) {
+        var online = new ArrayList<LastBodiesPacket.Body>();
+        for (var owner : players) {
+            owner.getLastDeathLocation().ifPresent(death -> online.add(new LastBodiesPacket.Body(
+                    owner.getUUID(), death.dimension().location(), death.pos(), LastBodiesPacket.layers(owner))));
+        }
+        for (var viewer : players) {
+            var id = viewer.getUUID();
+            var next = LastBodiesPacket.nearby(online, id, viewer.level().dimension().location(), viewer.getEyePosition());
+            if (next.bodies().isEmpty()) {
+                if (LAST_BODIES.remove(id) != null) send(viewer, next);
+            } else if (!next.equals(LAST_BODIES.put(id, next))) send(viewer, next);
+        }
+    }
     public static void register() {
         CHANNEL.registerMessage(0, StateSyncPacket.class, StateSyncPacket::encode,
                 StateSyncPacket::decode, StateSyncPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
@@ -29,6 +47,8 @@ public final class RevivalNetwork {
                 TreatmentStatusPacket::decode, TreatmentStatusPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(5, LifeRecapPacket.class, LifeRecapPacket::encode,
                 LifeRecapPacket::decode, LifeRecapPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(6, LastBodiesPacket.class, LastBodiesPacket::encode,
+                LastBodiesPacket::decode, LastBodiesPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
     }
     public static boolean canInspect(ServerPlayer viewer, ServerPlayer subject) {
         return RevivalManager.validTreatmentTarget(viewer, subject);

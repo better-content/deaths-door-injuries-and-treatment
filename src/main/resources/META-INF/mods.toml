@@ -45,6 +45,6 @@ side="CLIENT"
 [[dependencies.${mod_id}]]
 modId="better_gameplay_notices"
 mandatory=true
-versionRange="[1.0.0,)"
+versionRange="[1.0.1,)"
 ordering="AFTER"
 side="CLIENT"

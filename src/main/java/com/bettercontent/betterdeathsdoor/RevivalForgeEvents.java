@@ -29,7 +29,10 @@ public final class RevivalForgeEvents {
     }
     @SubscribeEvent
     public static void tick(TickEvent.ServerTickEvent event) {
-        if (event.phase == TickEvent.Phase.END) RevivalManager.tick(event.getServer());
+        if (event.phase != TickEvent.Phase.END) return;
+        var server = event.getServer();
+        RevivalManager.tick(server);
+        if (server.getTickCount() % 5 == 0) RevivalNetwork.syncLastBodies(server.getPlayerList().getPlayers());
     }
     @SubscribeEvent
     public static void login(PlayerEvent.PlayerLoggedInEvent event) {
@@ -37,7 +40,10 @@ public final class RevivalForgeEvents {
     }
     @SubscribeEvent
     public static void logout(PlayerEvent.PlayerLoggedOutEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player) RevivalManager.logout(player);
+        if (event.getEntity() instanceof ServerPlayer player) {
+            RevivalNetwork.forgetBodies(player);
+            RevivalManager.logout(player);
+        }
     }
     @SubscribeEvent
     public static void clone(PlayerEvent.Clone event) {
