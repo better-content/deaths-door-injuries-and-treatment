@@ -6,9 +6,9 @@ license="AGPL-3.0-or-later"
 modId="${mod_id}"
 version="${mod_version}"
 displayName="${mod_name}"
-displayURL="https://github.com/better-content/better-deaths-door"
-issueTrackerURL="https://github.com/better-content/better-deaths-door/issues"
-authors="Better Content"
+displayURL="https://github.com/better-content/deaths-door-injuries-and-treatment"
+issueTrackerURL="https://github.com/better-content/deaths-door-injuries-and-treatment/issues"
+authors="Good Content"
 description='''
 At zero HP, keep fighting. Server-authoritative regional injuries, treatment, and borrowed time.
 '''
