@@ -95,7 +95,7 @@ public final class MantleRendererContract {
     private static Origin top(Frame<Origin> f) { return f.getStack(f.getStackSize() - 1); }
     private static void check(boolean pass, String clause) { if (!pass) throw failure(clause, null); }
     public static IllegalStateException failure(String clause, Throwable cause) {
-        return new IllegalStateException("Better Death's Door / Mantle compatibility: " + clause
+        return new IllegalStateException("Death's Door: Injuries & Treatment / Mantle compatibility: " + clause
                 + "; renderer compatibility review required. Use a supported Mantle release; the fix will not be silently disabled.", cause);
     }
 

@@ -24,7 +24,7 @@ jobs:
       - name: Check out pinned pack inputs
         uses: actions/checkout@v4
         with:
-          repository: better-content/better-content-modpack
+          repository: good-content-modpack/good-content-modpack
           ref: ${{ env.BC_CI_PACK_REF }}
           path: better-content-modpack
       - uses: actions/setup-python@v5
