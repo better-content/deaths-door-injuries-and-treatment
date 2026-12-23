@@ -1,4 +1,4 @@
-# Better Death's Door — playtest qualification inventory (source, not a pass report)
+# Death's Door: Injuries & Treatment — playtest qualification inventory (source, not a pass report)
 
 This inventory describes the **current repository source**, not necessarily the binary staged in Better Content build 69. Build 69 is a candidate-reference identifier, **not execution approval**. Before qualifying any candidate, compare its installed JAR and provider receipt against the source revision under review. No tests, builds, GameTests, client sessions, or pack runtime checks were executed while authoring this document; the friends' shared-world playtest has not started.
 
