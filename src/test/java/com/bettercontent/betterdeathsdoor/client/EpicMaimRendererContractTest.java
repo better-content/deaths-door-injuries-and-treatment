@@ -21,7 +21,7 @@ class EpicMaimRendererContractTest {
         String path = System.getProperty("injury.epic.native");
         assertNotNull(path, "Prepare the declared raw Epic Fight input, not historical outputs");
         byte[] bytes = Files.readAllBytes(Path.of(path));
-        assertEquals("faa8eddad9d80adb9c4ba81fd0a8a21c81989d3d",
+        assertEquals("01d4f40239c14e2ca612991fa6d65ae6fe02d4c5",
                 HexFormat.of().formatHex(MessageDigest.getInstance("SHA-1").digest(bytes)));
         return new JarFile(path);
     }
@@ -64,7 +64,8 @@ class EpicMaimRendererContractTest {
 
     @Test void optionalAdmissionIsExactAndEveryRegionHasDistinctNativeParts() {
         assertTrue(MaimSurface.supportsEpic("20.14.17"));
-        for (String version : new String[] {"20.14.16", "20.14.18", "21.0", "", "20.14.17-custom"})
+        assertTrue(MaimSurface.supportsEpic("20.15.5"));
+        for (String version : new String[] {"20.14.16", "20.14.18", "21.0", "", "20.14.17-custom", "20.15.4", "20.15.6", "20.15.5-custom"})
             assertFalse(MaimSurface.supportsEpic(version));
         assertFalse(MaimSurface.supportsEpic(null));
         assertEquals(6, java.util.Arrays.stream(Region.values()).map(MaimSurface::part).distinct().count());
@@ -135,8 +136,16 @@ class EpicMaimRendererContractTest {
                     default -> new Region[] {Region.LEFT_LEG, Region.RIGHT_LEG};
                 }) assertTrue(asset.contains("\"" + MaimSurface.part(region) + "\""), model + " " + region);
             }
-            assertTrue(calls(method(read(jar, "client/renderer/patched/layer/WearableItemLayer"), "getCachedModel"),
-                    "java/util/Map", "get"));
+            var armor = read(jar, "client/renderer/patched/layer/WearableItemLayer");
+            var itemLookup = armor.methods.stream().filter(m -> m.name.equals("getCachedModel")
+                    && !m.desc.contains("EquipmentSlot")).findFirst().orElseThrow();
+            var slotLookup = armor.methods.stream().filter(m -> m.name.equals("getCachedModel")
+                    && m.desc.contains("EquipmentSlot")).findFirst().orElseThrow();
+            assertTrue(calls(itemLookup, armor.name, "getCachedModel"));
+            assertTrue(calls(slotLookup, "java/util/Map", "entrySet"));
+            assertTrue(calls(slotLookup, armor.name + "$ArmorKey", "item"));
+            assertTrue(calls(slotLookup, armor.name + "$ArmorKey", "slot"));
+            assertTrue(calls(slotLookup, "java/util/Map$Entry", "getValue"));
         }
     }
 
@@ -144,7 +153,9 @@ class EpicMaimRendererContractTest {
         try (var jar = nativeJar()) {
             var renderer = read(jar, "client/renderer/patched/entity/PatchedLivingEntityRenderer");
             assertTrue(calls(method(renderer, "addPatchedLayerAlways"), "java/util/Map", "put"));
-            assertTrue(calls(method(renderer, "initLayerLast"), ROOT + "client/renderer/patched/entity/PatchedLivingEntityRenderer", "addPatchedLayer"));
+            assertTrue(calls(method(renderer, "initLayerLast"), renderer.name, "handlerFor"));
+            assertTrue(calls(method(renderer, "handlerFor"), "java/util/Map", "get"));
+            assertTrue(calls(method(renderer, "handlerFor"), "java/util/Map", "put"));
             assertTrue(calls(method(renderer, "renderLayer"), ROOT + "client/renderer/patched/layer/PatchedLayer", "renderLayer"));
             assertTrue(calls(method(renderer, "render"), ROOT + "api/model/Armature", "getPoseMatrices"));
             var posed = method(read(jar, "api/client/model/SkinnedMesh"), "drawPosed");

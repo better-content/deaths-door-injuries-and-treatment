@@ -26,6 +26,7 @@ java {
 // Exact pack Mantle input, kept raw for the bytecode/SHA-1 contract.
 val mantleNative by configurations.creating { isTransitive = false }
 val epicNative by configurations.creating { isTransitive = false }
+val epicFight = "curse.maven:epic-fight-mod-405076:10509594"
 val mantleCoordinate = "curse.maven:mantle-74924:9446748"
 val heartProfile = providers.gradleProperty("injuryHeartProfile").orNull
 require(heartProfile == null || heartProfile in setOf("WITH_MAX", "NO_MAX", "DISABLE", "absent")) {
@@ -135,15 +136,15 @@ dependencies {
     jarJar.pin(extras, "0.5.4")
     add(injuryVisual.annotationProcessorConfigurationName, "org.spongepowered:mixin:0.8.5:processor")
     add(injuryVisual.annotationProcessorConfigurationName, "io.github.llamalad7:mixinextras-common:0.5.4")
-    compileOnly(fg.deobf("curse.maven:epic-fight-mod-405076:8049910"))
+    compileOnly(fg.deobf(epicFight))
     // Opt-in repository-local compatibility verification; not a pack test or deployment.
     if (providers.gradleProperty("injuryEpicTests").orNull == "true") {
-        runtimeOnly(fg.deobf("curse.maven:epic-fight-mod-405076:8049910"))
+        runtimeOnly(fg.deobf(epicFight))
     }
     if (providers.gradleProperty("injuryVisualHud").orNull != "false") {
         add(injuryVisual.runtimeOnlyConfigurationName, fg.deobf("bettercontent.visual:better-survival-hud:1.0.0"))
     }
-    add(epicNative.name, "curse.maven:epic-fight-mod-405076:8049910")
+    add(epicNative.name, epicFight)
     add(mantleNative.name, mantleCoordinate)
     if (heartProfile != null && heartProfile != "absent") {
         add(injuryVisual.runtimeOnlyConfigurationName, fg.deobf(mantleCoordinate))

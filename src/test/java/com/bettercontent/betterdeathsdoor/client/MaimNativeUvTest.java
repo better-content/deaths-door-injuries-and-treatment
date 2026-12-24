@@ -20,7 +20,7 @@ class MaimNativeUvTest {
 
     private JarFile nativeJar() throws Exception {
         Path path = Path.of(Objects.requireNonNull(System.getProperty("injury.epic.native")));
-        assertEquals("faa8eddad9d80adb9c4ba81fd0a8a21c81989d3d", HexFormat.of().formatHex(
+        assertEquals("01d4f40239c14e2ca612991fa6d65ae6fe02d4c5", HexFormat.of().formatHex(
                 MessageDigest.getInstance("SHA-1").digest(Files.readAllBytes(path))));
         return new JarFile(path.toFile());
     }

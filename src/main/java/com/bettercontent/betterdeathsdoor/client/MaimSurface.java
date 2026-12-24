@@ -2,12 +2,12 @@ package com.bettercontent.betterdeathsdoor.client;
 
 import com.bettercontent.betterdeathsdoor.state.Region;
 
-/** Shared anatomical names from Epic Fight 20.14.17's HumanoidMesh, not joint guesses. */
+/** Shared anatomical names from Epic Fight's HumanoidMesh, not joint guesses. */
 final class MaimSurface {
     private MaimSurface() {}
 
     static boolean supportsEpic(String version) {
-        return "20.14.17".equals(version);
+        return "20.14.17".equals(version) || "20.15.5".equals(version);
     }
 
     // Existing marks occupy base player UV islands. Clothing geometry uses a

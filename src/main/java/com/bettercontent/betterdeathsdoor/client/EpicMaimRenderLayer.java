@@ -27,7 +27,7 @@ import java.util.IdentityHashMap;
 import java.util.Map;
 
 /**
- * Optional client-only bridge for Epic Fight 20.14.17 (upstream 9d25f19).
+ * Optional client-only bridge for the Epic Fight versions admitted by MaimSurface.
  * Replace the vanilla maim layer's Root fallback, never add a second custom layer.
  * Native renderer supplies the current pose/armature for world and native GUI avatars;
  * do not infer combat state, rotate vanilla cubes, or independently sample animations.

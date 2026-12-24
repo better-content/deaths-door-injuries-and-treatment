@@ -237,6 +237,9 @@ public final class DeathRecapOverlay {
             else if (scout.error() != null) text(g, scout.error().getString(), l.x() + 8, l.contentBottom() + 2,
                     l.width() - 16, 0xFFED9E91);
             drawButtons(screen, event);
+            if (scout.available() && scoutButton != null && scoutButton.isHoveredOrFocused())
+                g.renderTooltip(mc.font, Component.translatable("screen.better_deaths_door.scout_warning"),
+                        event.getMouseX(), event.getMouseY());
             if (cause != null && causeText.size() > causeLines && event.getMouseX() >= l.x()
                     && event.getMouseX() < l.x() + l.width() && event.getMouseY() >= 43
                     && event.getMouseY() < l.contentTop() - 6)

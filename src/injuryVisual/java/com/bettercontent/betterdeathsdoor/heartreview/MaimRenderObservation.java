@@ -60,7 +60,7 @@ public final class MaimRenderObservation {
             String rendererIdentity = vanillaRenderer.getClass().getName();
             String nativeDetails = "Epic absent";
             if (ModList.get().getModContainerById("epicfight")
-                    .map(mod -> "20.14.17".equals(mod.getModInfo().getVersion().toString())).orElse(false)) {
+                    .map(mod -> "20.15.5".equals(mod.getModInfo().getVersion().toString())).orElse(false)) {
                 AbstractClientPlayerPatch<AbstractClientPlayer> patch = EpicFightCapabilities.getEntityPatch(
                         player, AbstractClientPlayerPatch.class);
                 var renderer = ClientEngine.getInstance().renderEngine.getEntityRenderer(EntityType.PLAYER);
