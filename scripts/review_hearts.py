@@ -23,7 +23,7 @@ def source_identity():
         path = ROOT / os.fsdecode(name)
         digest.update(name + b'\0')
         digest.update(path.read_bytes() if path.is_file() else b'<missing>')
-    for repo in ('better-survival-hud', 'better-gameplay-notices'):
+    for repo in ('auto-fading-survival-hud', 'hud-notification-library'):
         artifact = ROOT.parent / repo / 'build' / 'libs' / (repo + '-1.0.0.jar')
         digest.update(artifact.read_bytes())
     return digest.hexdigest()

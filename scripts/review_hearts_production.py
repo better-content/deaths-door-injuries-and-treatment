@@ -145,10 +145,10 @@ def main():
     game = ROOT / ('build/heart-production-' + args.profile)
     if game.exists(): shutil.rmtree(game)  # this runner owns this explicitly named disposable fixture only
     game.mkdir(); (game / 'mods').mkdir()
-    inputs = [ROOT / 'build/libs/better-deaths-door-1.0.0.jar',
-              ROOT / 'build/heart-review-control/better-deaths-door-heart-review-support.jar']
+    inputs = [ROOT / 'build/libs/deaths-door-injuries-and-treatment-1.0.0.jar',
+              ROOT / 'build/heart-review-control/deaths-door-injuries-and-treatment-heart-review-support.jar']
     inputs += [ROOT.parent / repo / 'build/libs' / (repo + '-1.0.0.jar')
-               for repo in ('better-survival-hud', 'better-gameplay-notices')]
+               for repo in ('auto-fading-survival-hud', 'hud-notification-library')]
     def identity():
         return hashlib.sha256((source_identity() + ''.join(hashlib.sha256(p.read_bytes()).hexdigest() for p in inputs)).encode()).hexdigest()
     original = identity()

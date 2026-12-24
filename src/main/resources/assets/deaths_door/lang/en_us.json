@@ -1,0 +1,20 @@
+{
+  "hud.deaths_door.maimed": "Maimed",
+  "item.deaths_door.balm": "Balm",
+  "item.deaths_door.soocher": "Soocher",
+  "subtitles.deaths_door.downed_whisper": "A life tether whispers",
+  "screen.deaths_door.details": "Details",
+  "screen.deaths_door.summary": "Summary",
+  "screen.deaths_door.scout": "Scout from home",
+  "screen.deaths_door.scout_warning": "Your gear goes straight into a public cache at home. You cannot cancel scouting.",
+  "record.deaths_door.duration": "Life duration",
+  "record.deaths_door.xp_level": "Highest level",
+  "record.deaths_door.mob_kills": "Mobs defeated",
+  "record.deaths_door.blocks_placed": "Blocks placed",
+  "record.deaths_door.blocks_mined": "Blocks mined",
+  "record.deaths_door.hunger_restored": "Food replenishment",
+  "record.deaths_door.hp_lost": "Damage endured",
+  "record.deaths_door.checks_survived": "Door checks survived",
+  "record.deaths_door.door_entries": "Door entries",
+  "record.deaths_door.injuries_treated": "Injuries treated"
+}

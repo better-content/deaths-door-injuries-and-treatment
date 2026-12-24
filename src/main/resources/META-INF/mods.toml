@@ -36,14 +36,14 @@ ordering="AFTER"
 side="CLIENT"
 
 [[dependencies.${mod_id}]]
-modId="better_survival_hud"
+modId="auto_fading_survival_hud"
 mandatory=false
 versionRange="[1.0.0,)"
 ordering="AFTER"
 side="CLIENT"
 
 [[dependencies.${mod_id}]]
-modId="better_gameplay_notices"
+modId="hud_notifications"
 mandatory=true
 versionRange="[1.0.1,)"
 ordering="AFTER"

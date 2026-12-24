@@ -6,4 +6,4 @@ pluginManagement {
     }
 }
 
-rootProject.name = "better-deaths-door"
+rootProject.name = "deaths-door-injuries-and-treatment"

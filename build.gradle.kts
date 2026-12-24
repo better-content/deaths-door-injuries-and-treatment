@@ -15,7 +15,7 @@ group = property("mod_group_id") as String
 version = property("mod_version") as String
 
 base {
-    archivesName.set("better-deaths-door")
+    archivesName.set("deaths-door-injuries-and-treatment")
 }
 
 java {
@@ -76,18 +76,18 @@ minecraft {
             workingDirectory(project.file(if (heartProfile == null) "build/injury-visual" else "build/heart-review-$heartProfile"))
             if (heartProfile != null) {
                 property("injury.review.hearts", heartProfile)
-                args("--username", "HeartReview", "--mixin.config", "better_deaths_door.heart-review.mixins.json")
+                args("--username", "HeartReview", "--mixin.config", "deaths_door.heart-review.mixins.json")
             }
             args("--width", providers.gradleProperty("injuryVisualWidth").orElse("1280").get(),
                 "--height", providers.gradleProperty("injuryVisualHeight").orElse("720").get())
-            mods { create("better_deaths_door_review_support") { source(injuryVisual) } }
+            mods { create("deaths_door_review_support") { source(injuryVisual) } }
         }
         create("injuryHelper") {
             parent(baseClient)
             workingDirectory(project.file("build/injury-helper"))
             args("--username", "InjuryHelper", "--width", "1280", "--height", "720")
             property("injury.review.helper", "true")
-            mods { create("better_deaths_door_review_support") { source(injuryVisual) } }
+            mods { create("deaths_door_review_support") { source(injuryVisual) } }
         }
         create("server") { arg("--nogui") }
         create("gameTestServer") { workingDirectory(nativeRunDirectory) }
@@ -97,11 +97,11 @@ minecraft {
 // Release builds supply the canonical staged provider; local builds use its sibling checkout.
 val providerDirectory = providers.environmentVariable("BC_CUSTOM_MOD_JAR_DIR").orNull
 require(providerDirectory == null || providerDirectory.isNotBlank()) { "BC_CUSTOM_MOD_JAR_DIR must not be blank" }
-val survivalHudJar = if (providerDirectory == null) file("../better-survival-hud/build/libs/better-survival-hud-1.0.0.jar")
-    else file(providerDirectory).resolve("better-survival-hud-1.0.0.jar")
-require(survivalHudJar.isFile) { "Missing provider $survivalHudJar; stage better-survival-hud or set BC_CUSTOM_MOD_JAR_DIR" }
-val noticeJar = if (providerDirectory == null) file("../better-gameplay-notices/build/libs/better-gameplay-notices-1.0.1.jar")
-    else file(providerDirectory).resolve("better-gameplay-notices-1.0.1.jar")
+val survivalHudJar = if (providerDirectory == null) file("../auto-fading-survival-hud/build/libs/auto-fading-survival-hud-1.0.0.jar")
+    else file(providerDirectory).resolve("auto-fading-survival-hud-1.0.0.jar")
+require(survivalHudJar.isFile) { "Missing provider $survivalHudJar; stage auto-fading-survival-hud or set BC_CUSTOM_MOD_JAR_DIR" }
+val noticeJar = if (providerDirectory == null) file("../hud-notification-library/build/libs/hud-notification-library-1.0.1.jar")
+    else file(providerDirectory).resolve("hud-notification-library-1.0.1.jar")
 require(noticeJar.isFile) { "Missing provider $noticeJar" }
 
 repositories {
@@ -112,14 +112,14 @@ repositories {
         url = survivalHudJar.parentFile.toURI()
         patternLayout { artifact("[artifact]-[revision].[ext]") }
         metadataSources { artifact() }
-        content { includeGroup("bettercontent.visual") }
+        content { includeGroup("goodcontent.visual") }
     }
     ivy {
         name = "injuryVisualNotices"
         url = noticeJar.parentFile.toURI()
         patternLayout { artifact("[artifact]-[revision].[ext]") }
         metadataSources { artifact() }
-        content { includeGroup("bettercontent.notices") }
+        content { includeGroup("goodcontent.notices") }
     }
     mavenCentral()
 }
@@ -129,7 +129,7 @@ dependencies {
     compileOnly(files(survivalHudJar))
     compileOnly(files(noticeJar))
     add(injuryVisual.runtimeOnlyConfigurationName,
-        fg.deobf("bettercontent.notices:better-gameplay-notices:1.0.1"))
+        fg.deobf("goodcontent.notices:hud-notification-library:1.0.1"))
     annotationProcessor("org.spongepowered:mixin:0.8.5:processor")
     compileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:0.5.4")!!)
     val extras = implementation(jarJar("io.github.llamalad7:mixinextras-forge:[0.5.4,0.6.0)")!!)!!
@@ -142,7 +142,7 @@ dependencies {
         runtimeOnly(fg.deobf(epicFight))
     }
     if (providers.gradleProperty("injuryVisualHud").orNull != "false") {
-        add(injuryVisual.runtimeOnlyConfigurationName, fg.deobf("bettercontent.visual:better-survival-hud:1.0.0"))
+        add(injuryVisual.runtimeOnlyConfigurationName, fg.deobf("goodcontent.visual:auto-fading-survival-hud:1.0.0"))
     }
     add(epicNative.name, epicFight)
     add(mantleNative.name, mantleCoordinate)
@@ -155,9 +155,9 @@ dependencies {
 }
 
 mixin {
-    add(sourceSets.main.get(), "better_deaths_door.refmap.json")
-    add(injuryVisual, "better_deaths_door.heart-review.refmap.json")
-    config("better_deaths_door.mixins.json")
+    add(sourceSets.main.get(), "deaths_door.refmap.json")
+    add(injuryVisual, "deaths_door.heart-review.refmap.json")
+    config("deaths_door.mixins.json")
 }
 
 tasks.processResources {
@@ -182,17 +182,17 @@ tasks.named<JavaCompile>("compileJava") {
 tasks.named<Jar>("jarJar") {
     dependsOn(tasks.named("compileJava"))
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-    from(generatedRefmap) { rename { "better_deaths_door.refmap.json" } }
-    exclude("better_deaths_door.heart-review.refmap.json")
+    from(generatedRefmap) { rename { "deaths_door.refmap.json" } }
+    exclude("deaths_door.heart-review.refmap.json")
     finalizedBy("reobfJarJar")
 }
 
 tasks.named<Jar>("jar") {
     dependsOn(tasks.named("compileJava"))
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-    from(generatedRefmap) { rename { "better_deaths_door.refmap.json" } }
+    from(generatedRefmap) { rename { "deaths_door.refmap.json" } }
     // MixinGradle adds every source set's refmap to Jar tasks by default.
-    exclude("better_deaths_door.heart-review.refmap.json")
+    exclude("deaths_door.heart-review.refmap.json")
     finalizedBy("reobfJar")
 }
 
@@ -237,15 +237,15 @@ val verifyRuntimeRefmap by tasks.registering {
         // Validate their generated mappings without treating them as active runtime hooks.
         val dormant = setOf("HealthDataItemCommitMixin", "SynchedEntityDataCommitMixin", "FoodDataRawAccess")
         val unmappedNative = setOf("EpicColliderMixin", "EpicPhaseMixin", "EpicReachMixin", "ForgeHealthMixin", "LifeForgePlacementMixin")
-        val namespace = "com.bettercontent.betterdeathsdoor.mixin"
+        val namespace = "com.goodcontent.deathsdoor.mixin"
         ZipFile(runtimeJar.get().asFile).use { zip ->
             fun json(name: String): Map<*, *> {
                 val entry = zip.getEntry(name) ?: throw GradleException("Runtime JAR is missing $name")
                 return zip.getInputStream(entry).reader().use { JsonSlurper().parse(it) } as Map<*, *>
             }
-            val config = json("better_deaths_door.mixins.json")
+            val config = json("deaths_door.mixins.json")
             check(config["required"] == true && config["package"] == namespace
-                    && config["refmap"] == "better_deaths_door.refmap.json"
+                    && config["refmap"] == "deaths_door.refmap.json"
                     && config["plugin"] == "$namespace.MantleCompatibilityPlugin") { "Invalid runtime mixin/refmap metadata" }
             val registered = listOf("mixins", "client", "server").flatMap { (config[it] as? List<*>) ?: emptyList<Any>() }
             check(registered.size == registered.toSet().size && registered.toSet() == (expected.keys - dormant) + unmappedNative) {
@@ -253,14 +253,14 @@ val verifyRuntimeRefmap by tasks.registering {
             }
             val prefix = namespace.replace('.', '/') + "/"
             registered.forEach { check(zip.getEntry(prefix + it + ".class") != null) { "Registered runtime mixin $it is missing" } }
-            check(zip.getEntry("better_deaths_door.heart-review.refmap.json") == null) { "Review-only refmap leaked into production" }
+            check(zip.getEntry("deaths_door.heart-review.refmap.json") == null) { "Review-only refmap leaked into production" }
             listOf("heartreview/LifeVisualReview", "heartreview/LifeVisualClient", "review/DeathPresentationObservation").forEach {
-                check(zip.getEntry("com/bettercontent/betterdeathsdoor/$it.class") == null) { "Life-review fixture leaked into production: $it" }
+                check(zip.getEntry("com/goodcontent/deathsdoor/$it.class") == null) { "Life-review fixture leaked into production: $it" }
             }
             val manifest = zip.getEntry("META-INF/MANIFEST.MF") ?: throw GradleException("Runtime manifest is missing")
             val configs = zip.getInputStream(manifest).use { JarManifest(it) }.mainAttributes.getValue("MixinConfigs")
-            check(configs?.split(',')?.map(String::trim)?.contains("better_deaths_door.mixins.json") == true)
-            val refmap = json("better_deaths_door.refmap.json")
+            check(configs?.split(',')?.map(String::trim)?.contains("deaths_door.mixins.json") == true)
+            val refmap = json("deaths_door.refmap.json")
             val data = refmap["data"] as? Map<*, *> ?: throw GradleException("Runtime refmap has no environments")
             check(refmap["mappings"] == data["searge"]) { "Default and production searge mappings must agree" }
             for (table in listOf(refmap["mappings"], data["searge"])) {
@@ -298,17 +298,17 @@ val stageRuntimeJar by tasks.registering(Copy::class) {
 // Independently reobfuscated support mod for stock-Forge production launch checks.
 val heartReviewSupportJar by tasks.registering(Jar::class) {
     destinationDirectory.set(layout.buildDirectory.dir("heart-review-support-dev"))
-    exclude("better_deaths_door.refmap.json")
+    exclude("deaths_door.refmap.json")
     from(injuryVisual.output)
     archiveClassifier.set("heart-review-support")
-    manifest.attributes["MixinConfigs"] = "better_deaths_door.heart-review.mixins.json"
+    manifest.attributes["MixinConfigs"] = "deaths_door.heart-review.mixins.json"
 }
 reobf { create("heartReviewSupportJar") }
 val stageHeartReviewSupportJar by tasks.registering(Copy::class) {
     dependsOn(tasks.named("reobfHeartReviewSupportJar"))
     from(layout.buildDirectory.file("reobfHeartReviewSupportJar/output.jar"))
     into(layout.buildDirectory.dir("heart-review-control"))
-    rename { "better-deaths-door-heart-review-support.jar" }
+    rename { "deaths-door-injuries-and-treatment-heart-review-support.jar" }
 }
 
 tasks.named("assemble") { dependsOn(stageRuntimeJar) }

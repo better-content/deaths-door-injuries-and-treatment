@@ -20,13 +20,13 @@ jobs:
         run: '[[ "$BC_CI_PACK_REF" =~ ^[0-9a-f]{40}$ ]] || { echo "Set BC_CI_PACK_REF to a reviewed full pack commit"; exit 1; }'
       - uses: actions/checkout@v4
         with:
-          path: mod_source/better-deaths-door
+          path: mod_source/deaths-door-injuries-and-treatment
       - name: Check out pinned pack inputs
         uses: actions/checkout@v4
         with:
           repository: good-content-modpack/good-content-modpack
           ref: ${{ env.BC_CI_PACK_REF }}
-          path: better-content-modpack
+          path: good-content-modpack
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -37,11 +37,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Prepare verified provider JARs
         run: >-
-          python3 better-content-modpack/.github/scripts/prepare-native-ci-inputs.py
-          --pack-root better-content-modpack --repository better-deaths-door
-          --source-root mod_source/better-deaths-door --output native-ci
+          python3 good-content-modpack/.github/scripts/prepare-native-ci-inputs.py
+          --pack-root good-content-modpack --repository deaths-door-injuries-and-treatment
+          --source-root mod_source/deaths-door-injuries-and-treatment --output native-ci
       - name: Verify repository
-        working-directory: mod_source/better-deaths-door
+        working-directory: mod_source/deaths-door-injuries-and-treatment
         run: ./gradlew --no-daemon --max-workers=2 --no-build-cache verifyFull
       - name: Preserve verification evidence
         if: always()
@@ -49,9 +49,9 @@ jobs:
         with:
           name: repository-verification
           path: |
-            mod_source/better-deaths-door/build/reports/
-            mod_source/better-deaths-door/build/test-results/
-            mod_source/better-deaths-door/run-gametest/**/logs/
+            mod_source/deaths-door-injuries-and-treatment/build/reports/
+            mod_source/deaths-door-injuries-and-treatment/build/test-results/
+            mod_source/deaths-door-injuries-and-treatment/run-gametest/**/logs/
             native-ci/receipt.json
             native-ci/providers/providers.json
           if-no-files-found: ignore
